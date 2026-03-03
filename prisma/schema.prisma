@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  problems      Problem[]
+  studyPlans    StudyPlan[]
+  studySessions StudySession[]
+  aiAdvices     AiAdvice[]
+}
+
+model Problem {
+  id         String   @id @default(cuid())
+  title      String
+  link       String?
+  pattern    String   @default("Array")
+  difficulty String   @default("Medium")
+  status     String   @default("New")
+  insight    String?
+  approach   String?
+  complexity String?
+  edgeCases  String?
+  notes      String?
+  aiContent  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model StudyPlan {
+  id          String    @id @default(cuid())
+  title       String
+  subject     String
+  description String?
+  status      String    @default("Not Started")
+  priority    String    @default("Medium")
+  targetDate  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model StudySession {
+  id        String   @id @default(cuid())
+  subject   String
+  duration  Int // minutes
+  date      DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AiAdvice {
+  id        String   @id @default(cuid())
+  type      String // "analytics" or "general"
+  content   String
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
